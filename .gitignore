@@ -1,0 +1,16 @@
+# Terraform local artifacts
+terraform/.terraform/
+terraform/*.tfstate*
+terraform/terraform.tfstate.d/
+terraform/.terraform.lock.hcl
+
+# LocalStack data
+localstack-data/
+
+# Temporary CI runtime workspaces
+tmp-tf-run/
+tmp-tf-apply/
+
+# OS files
+.DS_Store
+Thumbs.db

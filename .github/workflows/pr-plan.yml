@@ -1,0 +1,30 @@
+name: Terraform Plan
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+jobs:
+  plan:
+    name: PR Terraform Plan
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Terraform Plan Container
+        run: |
+          rm -rf /tmp/tf-run
+          mkdir -p /tmp/tf-run
+
+          docker run --rm \
+            -v "${{ github.workspace }}/terraform:/workspace:ro" \
+            -v /tmp/tf-run:/run \
+            --network host \
+            hashicorp/terraform:latest /bin/sh -c '
+              cp -a /workspace/. /run/ &&
+              cd /run &&
+              terraform init -backend=false -input=false &&
+              terraform plan -no-color
+            '

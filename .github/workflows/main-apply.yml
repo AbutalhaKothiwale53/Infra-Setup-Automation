@@ -1,0 +1,30 @@
+name: Terraform Apply
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  apply:
+    name: Main Terraform Apply
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Terraform Apply Container
+        run: |
+          rm -rf /tmp/tf-apply
+          mkdir -p /tmp/tf-apply
+
+          docker run --rm \
+            -v "${{ github.workspace }}/terraform:/workspace:ro" \
+            -v /tmp/tf-apply:/run \
+            --network host \
+            hashicorp/terraform:latest /bin/sh -c '
+              cp -a /workspace/. /run/ &&
+              cd /run &&
+              terraform init -backend=false -input=false &&
+              terraform apply -auto-approve -no-color
+            '
